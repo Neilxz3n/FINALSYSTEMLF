@@ -1,0 +1,847 @@
+<div class="dashboard-layout">
+  <!-- EMAIL TOAST -->
+  <div *ngIf="toast" [ngClass]="toast.type === 'success' ? 'toast toast-success' : 'toast toast-error'"
+    style="position: fixed; top: 30px; right: 30px; z-index: 9999; padding: 15px 25px; border-radius: 12px; backdrop-filter: blur(10px); color: white; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+    <i [class]="toast.type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+    <button (click)="toast = null"
+      style="background: none; border: none; color: white; cursor: pointer; opacity: 0.5;">×</button>
+  </div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar" [class.sidebar-hidden]="hideSidebar">
+      <div class="sidebar-brand admin-brand">
+        <div class="brand-text">
+          <h1>Admin Panel</h1>
+          <span>System Management</span>
+        </div>
+        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+      </div>
+
+      <div class="profile-wrapper" style="margin-bottom: 30px;">
+        <div class="profile-sidebar-btn"
+          style="background: rgba(255,179,0,0.08); border: 1px solid rgba(255,179,0,0.2); padding: 15px; border-radius: 20px; display: flex; align-items: center; gap: 15px;">
+          <div class="small-avatar"
+            style="width: 45px; height: 45px; background: var(--accent-gold); color: black; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;">
+            <span>{{ adminName.charAt(0) }}</span>
+          </div>
+          <div style="flex: 1;">
+            <h3 style="color: white; font-size: 15px; margin: 0; font-weight: 700;">{{ adminName }}</h3>
+            <p
+              style="color: var(--accent-gold); font-size: 10px; font-weight: 800; text-transform: uppercase; margin: 0;">
+              System Admin</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu" style="display: flex; flex-direction: column; gap: 10px;">
+        <button (click)="switchTab('overview')" [class.active-link]="activeTab === 'overview'" class="sidebar-btn">
+          <i class="fas fa-chart-pie"></i> Overview
+        </button>
+        <button (click)="switchTab('reports')" [class.active-link]="activeTab === 'reports'" class="sidebar-btn">
+          <i class="fas fa-boxes"></i> Reports
+        </button>
+        <button (click)="switchTab('claims')" [class.active-link]="activeTab === 'claims'" class="sidebar-btn">
+          <i class="fas fa-clipboard-list"></i> Claims
+        </button>
+        <button (click)="switchTab('users')" [class.active-link]="activeTab === 'users'" class="sidebar-btn">
+          <i class="fas fa-users"></i> Users
+        </button>
+
+        <button class="logout-btn" (click)="logout()"
+          style="margin-top: auto; padding: 15px; border-radius: 15px; background: rgba(255,91,91,0.1); color: #ff5b5b; border: 1px solid rgba(255,91,91,0.2); font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;">
+          <i class="fas fa-sign-out-alt"></i> LOGOUT
+        </button>
+      </nav>
+    </aside>
+
+    <button class="show-sidebar-btn" *ngIf="hideSidebar" (click)="toggleSidebar()">☰</button>
+
+    <main class="main-content" [class.main-expand]="hideSidebar">
+      <div class="topbar"
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+          <h1 style="display: flex; align-items: center; gap: 15px;">
+            <i
+              [class]="activeTab === 'overview' ? 'fas fa-shield-alt' : activeTab === 'reports' ? 'fas fa-boxes' : activeTab === 'claims' ? 'fas fa-clipboard-check' : 'fas fa-users-cog'"></i>
+            {{ activeTab === 'overview' ? 'Dashboard Overview' : activeTab === 'reports' ? 'All Reports' : activeTab ===
+            'claims' ? 'Claims Verification' : 'User Access' }}
+          </h1>
+        </div>
+
+        <!-- VIEW TOGGLE (Only for Overview & Reports) -->
+        <div class="view-toggle" *ngIf="activeTab === 'overview' || activeTab === 'reports'">
+          <button class="view-btn" [class.active]="viewMode === 'grid'" (click)="toggleView('grid')">
+            <i class="fas fa-th-large"></i> Grid
+          </button>
+          <button class="view-btn" [class.active]="viewMode === 'table'" (click)="toggleView('table')">
+            <i class="fas fa-list"></i> Table
+          </button>
+        </div>
+      </div>
+
+      <!-- ── OVERVIEW TAB ── -->
+      <div *ngIf="activeTab === 'overview'">
+        <!-- ── TOP SECTION: Stats Cards ── -->
+        <div class="stats-row">
+          <!-- CARD 1: TOTAL REPORTS -->
+          <div class="stat-card-mini card-reports">
+            <div class="stat-icon icon-gold">
+              <i class="fas fa-file-invoice"></i>
+            </div>
+            <div class="stat-info">
+              <h3>{{totalReports}}</h3>
+              <p style="font-size: 13px;">Total Reports</p>
+            </div>
+          </div>
+          <!-- CARD 2: PENDING REPORTS -->
+          <div class="stat-card-mini card-reports">
+            <div class="stat-icon"
+              style="background: rgba(230,126,34,0.1); color: #e67e22;">
+              <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="stat-info">
+              <h3>{{pendingReportsCount}}</h3>
+              <p style="font-size: 13px;">Pending Reports</p>
+            </div>
+          </div>
+          <!-- CARD 3: ACTIVE CLAIMS -->
+          <div class="stat-card-mini card-claims">
+            <div class="stat-icon icon-red">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+              <h3>{{activeClaimsCount}}</h3>
+              <p style="font-size: 13px;">Active Claims</p>
+            </div>
+          </div>
+          <!-- CARD 4: CLAIMED ITEMS -->
+          <div class="stat-card-mini card-recovered">
+            <div class="stat-icon icon-green">
+              <i class="fas fa-check-double"></i>
+            </div>
+            <div class="stat-info">
+              <h3>{{recoveredItems}}</h3>
+              <p style="font-size: 13px;">Claimed Items</p>
+            </div>
+          </div>
+          <!-- CARD 5: TOTAL USERS -->
+          <div class="stat-card-mini card-users">
+            <div class="stat-icon icon-blue">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+              <h3>{{activeUsers}}</h3>
+              <p style="font-size: 13px;">Total Users</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MIDDLE SECTION: Community/System Activity ── -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+          <h2 style="color: white; font-size: 24px; font-weight: 700; margin: 0;">
+            <i class="fas fa-globe" style="color: var(--accent-gold); margin-right: 12px;"></i> Community Activity
+          </h2>
+        </div>
+
+        <!-- ── FILTERS ── -->
+        <div class="filter-tabs" style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; align-items: center; justify-content: space-between;">
+          <div style="display: flex; gap: 10px;">
+            <select name="statusFilter" [(ngModel)]="statusFilter"
+              style="padding: 10px 15px; font-size: 13px; margin: 0; height: 42px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; outline: none;">
+              <option value="all" style="background: #0d1117; color: white;">All Statuses</option>
+              <option value="unclaimed" style="background: #0d1117; color: white;">Unclaimed</option>
+              <option value="claimed" style="background: #0d1117; color: white;">Claimed</option>
+            </select>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <div style="background: rgba(255,255,255,0.05); padding: 0 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; width: 300px; height: 42px;">
+              <i class="fas fa-search" style="color: var(--accent-gold); opacity: 0.5;"></i>
+              <input type="text" [(ngModel)]="searchText" placeholder="Search activities..."
+                style="background: none; border: none; color: white; outline: none; width: 100%; font-size: 13px;">
+            </div>
+            <button class="glass-btn-primary" (click)="loadReportsFromBackend()" style="padding: 10px 20px; font-size: 12px; height: 42px; width: auto; border-radius: 12px;">
+              <i class="fas fa-sync-alt"></i> REFRESH
+            </button>
+          </div>
+        </div>
+
+        <!-- ── GRID VIEW ── -->
+        <div class="item-grid" *ngIf="viewMode === 'grid'">
+          <div class="item-card" *ngFor="let item of filteredItems; trackBy: trackById">
+            <div class="card-image">
+              <img [src]="item.photo || 'assets/lost-found.png'" alt="Item" />
+              <div style="position: absolute; top: 15px; right: 15px; display: flex; gap: 8px;">
+                <button class="glass-btn-primary"
+                  style="padding: 6px 12px; font-size: 10px; width: auto; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); color: white; border: 1px solid rgba(255,255,255,0.2);"
+                  (click)="viewItem(item)">VIEW DETAILS</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3 style="display: flex; justify-content: space-between; align-items: center;">
+                {{ item.name }}
+                <span style="font-size: 10px; padding: 4px 8px; border-radius: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                  {{item.type | uppercase}}
+                </span>
+              </h3>
+              <p><i class="fas fa-tag"></i> {{ item.category }}</p>
+              <p><i class="fas fa-map-marker-alt"></i> {{ item.location }}</p>
+              <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; color: rgba(255,255,255,0.5);">{{ item.date | date:'MMM dd, yyyy' }}</span>
+                <span class="status-badge" [ngClass]="getStatus(item)">{{ getStatus(item) | titlecase }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TABLE VIEW ── -->
+        <div class="glass-card" *ngIf="viewMode === 'table'">
+          <div class="glass-table-container">
+            <table class="glass-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Item Name</th>
+                  <th>Type</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>User</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of filteredItems; trackBy: trackById">
+                  <td><img [src]="item.photo || 'assets/lost-found.png'" style="width: 45px; height: 45px; border-radius: 10px; object-fit: cover;" /></td>
+                  <td style="font-weight: 700;">{{ item.name }}</td>
+                  <td>
+                    <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 8px; border-radius: 12px; border: 1px solid currentColor;"
+                      [style.color]="item.type === 'lost' ? '#e74c3c' : '#2ecc71'">
+                      {{ item.type }}
+                    </span>
+                  </td>
+                  <td style="font-size: 13px; opacity: 0.7; max-width: 140px;">{{ item.location }}</td>
+                  <td><span class="status-badge" [ngClass]="getStatus(item)">{{ getStatus(item) | titlecase }}</span></td>
+                  <td style="font-size: 12px; opacity: 0.6;">{{ item.date | date:'MMM dd, yyyy' }}</td>
+                  <td>
+                    <div style="display: flex; flex-direction: column;">
+                      <span style="color: var(--accent-gold); font-weight: 600;">{{ item.reportedBy }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <button class="glass-btn-primary" style="padding: 8px 14px; font-size: 11px; width: auto; background: rgba(255,255,255,0.1); color: white;"
+                      (click)="viewItem(item)">VIEW</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── BOTTOM SECTION: Compact Recent Activities ── -->
+        <div style="margin-top: 40px; margin-bottom: 20px;">
+          <h3 style="color: white; font-size: 18px; margin-bottom: 15px; font-weight: 700; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-history" style="color: var(--accent-gold);"></i> Recent Activity
+          </h3>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div *ngFor="let act of recentActivities | slice:0:5" 
+                 style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 15px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px);">
+              <div style="display: flex; align-items: center; gap: 15px;">
+                 <div style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;">
+                   <i [class]="getActivityIcon(act.action)" style="color: var(--accent-gold); font-size: 14px;"></i>
+                 </div>
+                 <span style="color: white; font-size: 14px; font-weight: 600;">{{ act.action }}</span>
+                 <span style="color: rgba(255,255,255,0.6); font-size: 13px;">"{{ act.itemName }}"</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: rgba(255,255,255,0.4);">
+                 <span><i class="fas fa-user" style="margin-right: 5px; color: var(--accent-gold);"></i> {{ act.user }}</span>
+                 <span><i class="far fa-clock" style="margin-right: 5px;"></i> {{ act.date | date:'short' }}</span>
+              </div>
+            </div>
+            <div *ngIf="recentActivities.length === 0" style="color: rgba(255,255,255,0.5); font-size: 13px; padding: 15px; text-align: center;">
+              No recent activities recorded.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REPORTS MASTER ── -->
+      <div *ngIf="activeTab === 'reports'" class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+          <h2 class="card-title" style="margin: 0;">Reports List</h2>
+          <div style="display: flex; gap: 15px; align-items: center;">
+            <!-- Status Filter -->
+            <div style="margin: 0; min-width: 160px;">
+              <select name="statusFilter" [(ngModel)]="statusFilter"
+                style="padding: 10px 15px; font-size: 13px; margin: 0; height: 42px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; outline: none; width: 100%;">
+                <option value="all" style="background: #0d1117; color: white;">All Statuses</option>
+                <option value="pending" style="background: #0d1117; color: white;">Pending</option>
+                <option value="unclaimed" style="background: #0d1117; color: white;">Unclaimed</option>
+                <option value="claimed" style="background: #0d1117; color: white;">Claimed</option>
+                <option value="rejected" style="background: #0d1117; color: white;">Rejected</option>
+              </select>
+            </div>
+
+            <div
+              style="background: rgba(255,255,255,0.05); padding: 0 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; width: 300px; height: 42px;">
+              <i class="fas fa-search" style="color: var(--accent-gold); opacity: 0.5;"></i>
+              <input type="text" [(ngModel)]="searchText" placeholder="Search reports..."
+                style="background: none; border: none; color: white; outline: none; width: 100%; font-size: 13px;">
+            </div>
+            <button class="glass-btn-primary" (click)="loadReportsFromBackend()"
+              style="padding: 10px 20px; font-size: 12px; height: 42px; width: auto; border-radius: 12px;">
+              <i class="fas fa-sync-alt"></i> REFRESH
+            </button>
+          </div>
+        </div>
+
+        <!-- GRID VIEW -->
+        <div class="item-grid" *ngIf="viewMode === 'grid'">
+          <div class="item-card" *ngFor="let item of filteredItems; trackBy: trackById">
+            <div class="card-image">
+              <img [src]="item.photo || 'assets/lost-found.png'" alt="Item" />
+              <div style="position: absolute; top: 15px; right: 15px; display: flex; gap: 8px;">
+                <button class="glass-btn-primary"
+                  style="padding: 6px 12px; font-size: 10px; width: auto; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); color: white; border: 1px solid rgba(255,255,255,0.2);"
+                  (click)="viewItem(item)">VIEW DETAILS</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3 style="display: flex; justify-content: space-between; align-items: center;">
+                {{ item.name }}
+                <span
+                  style="font-size: 9px; padding: 4px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">{{
+                  item.type | uppercase }}</span>
+              </h3>
+              <p><i class="fas fa-map-marker-alt"></i> {{ item.location }}</p>
+              <div style="margin-top: 15px; display: flex; gap: 8px;">
+                <button *ngIf="canApprove(item)" class="glass-btn-primary"
+                  style="padding: 8px; flex: 1; font-size: 10px; background: #2ecc71; color: black;"
+                  (click)="approve(item)">APPROVE</button>
+                <button *ngIf="canReject(item)" class="glass-btn-primary"
+                  style="padding: 8px; flex: 1; font-size: 10px; background: #e74c3c; color: white;"
+                  (click)="reject(item)">REJECT</button>
+                <button *ngIf="canMarkClaimed(item)" class="glass-btn-primary"
+                  style="padding: 8px; flex: 1; font-size: 10px; background: var(--accent-gold); color: black;"
+                  (click)="markClaimed(item)">MARK AS CLAIMED</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLE VIEW -->
+        <div class="glass-table-container" *ngIf="viewMode === 'table'">
+          <table class="glass-table reports-table">
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredItems; trackBy: trackById">
+                <td>
+                  <div style="display: flex; align-items: center; gap: 15px;">
+                    <div
+                      style="width: 50px; height: 50px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2);">
+                      <img [src]="item.photo || 'assets/lost-found.png'"
+                        style="width: 100%; height: 100%; object-fit: cover;" />
+                    </div>
+                    <span style="font-weight: 700; font-size: 16px;">{{item.name}}</span>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    style="font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 5px 10px; border-radius: 20px; border: 1px solid currentColor;"
+                    [style.color]="item.type === 'lost' ? '#e74c3c' : '#2ecc71'">
+                    {{ item.type }}
+                  </span>
+                </td>
+                <td>{{item.category}}</td>
+                <td style="font-size: 14px; opacity: 0.7;">{{item.location}}</td>
+                <td><span class="status-badge" [ngClass]="getStatus(item)">{{ getStatus(item) | titlecase }}</span></td>
+                <td>
+                  <div style="display: flex; gap: 8px;">
+                    <button class="glass-btn-primary"
+                      style="padding: 8px 15px; font-size: 11px; width: auto; background: rgba(255,255,255,0.1); color: white;"
+                      (click)="viewItem(item)">VIEW</button>
+                    <button *ngIf="canApprove(item)" class="glass-btn-primary"
+                      style="padding: 8px 15px; font-size: 11px; width: auto; background: #2ecc71; color: black;"
+                      (click)="approve(item)">APPROVE</button>
+                    <button *ngIf="canReject(item)" class="glass-btn-primary"
+                      style="padding: 8px 15px; font-size: 11px; width: auto; background: #e74c3c; color: white;"
+                      (click)="reject(item)">REJECT</button>
+                    <button *ngIf="canMarkClaimed(item) && item.type !== 'claim_request'" class="glass-btn-primary"
+                      style="padding: 8px 15px; font-size: 11px; width: auto; background: var(--accent-gold); color: black;"
+                      (click)="markClaimed(item)">MARK AS CLAIMED</button>
+                    <button class="glass-btn-primary"
+                      style="padding: 8px 15px; font-size: 11px; width: auto; background: rgba(231,76,60,0.2); color: #ff5b5b; border: 1px solid rgba(231,76,60,0.3);"
+                      (click)="confirmDelete(item)">DELETE</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CLAIMS MASTER ── -->
+      <div *ngIf="activeTab === 'claims'" class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+          <h2 class="card-title" style="margin: 0;">Claims Verification</h2>
+          <div
+            style="background: rgba(255,255,255,0.05); padding: 0 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; width: 300px; height: 42px;">
+            <i class="fas fa-filter" style="color: var(--accent-gold); opacity: 0.5;"></i>
+            <input type="text" [(ngModel)]="searchText" placeholder="Search claims..."
+              style="background: none; border: none; color: white; outline: none; width: 100%; font-size: 13px;">
+          </div>
+        </div>
+
+        <div class="glass-table-container">
+          <table class="glass-table claims-table">
+            <thead>
+              <tr>
+                <th>Report Item</th>
+                <th>Type</th>
+                <th>Claimant</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredItems; trackBy: trackById">
+                <!-- Report item with photo -->
+                <td>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 48px; height: 48px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); flex-shrink: 0;">
+                      <img [src]="item.report_photo || item.photo || 'assets/lost-found.png'"
+                        style="width: 100%; height: 100%; object-fit: cover;" />
+                    </div>
+                    <div>
+                      <div style="font-weight: 700; font-size: 15px;">{{item.name}}</div>
+                      <div style="font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px;">{{item.category}}</div>
+                    </div>
+                  </div>
+                </td>
+                <!-- Type badge -->
+                <td>
+                  <span
+                    style="font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 5px 10px; border-radius: 20px; border: 1px solid currentColor;"
+                    [style.color]="(item.item_type || 'found') === 'lost' ? '#e74c3c' : '#2ecc71'">
+                    {{ item.item_type || 'found' }}
+                  </span>
+                </td>
+                <!-- Claimant info -->
+                <td>
+                  <div>
+                    <div style="font-weight: 600; color: var(--accent-gold);">{{item.claimant_name || item.reportedBy}}</div>
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px;">{{item.claimant_email || item.reportedBy}}</div>
+                    <div *ngIf="item.contact_number" style="font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 1px;">
+                      <i class="fas fa-phone" style="font-size: 9px;"></i> {{item.contact_number}}
+                    </div>
+                  </div>
+                </td>
+                <!-- Location -->
+                <td style="font-size: 13px; opacity: 0.7; max-width: 140px;">{{item.location || '—'}}</td>
+                <!-- Status -->
+                <td><span class="status-badge" [ngClass]="getStatus(item)">{{ getStatus(item) | titlecase }}</span></td>
+                <!-- Date -->
+                <td style="font-size: 12px; opacity: 0.6;">{{ item.date | date:'MMM dd, yyyy' }}</td>
+                <!-- Actions -->
+                <td>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="glass-btn-primary"
+                      style="padding: 8px 14px; font-size: 11px; width: auto; background: rgba(255,255,255,0.1); color: white;"
+                      (click)="viewProof(item)">VIEW PROOF</button>
+                    <button *ngIf="canApprove(item)" class="glass-btn-primary"
+                      style="padding: 8px 14px; font-size: 11px; width: auto; background: #2ecc71; color: black;"
+                      (click)="approve(item)">APPROVE</button>
+                    <button *ngIf="canReject(item)" class="glass-btn-primary"
+                      style="padding: 8px 14px; font-size: 11px; width: auto; background: #e74c3c; color: white;"
+                      (click)="reject(item)">REJECT</button>
+                    <button *ngIf="canMarkClaimed(item)" class="glass-btn-primary"
+                      style="padding: 8px 14px; font-size: 11px; width: auto; background: var(--accent-gold); color: black;"
+                      (click)="markClaimed(item)">MARK AS CLAIMED</button>
+                    <button class="glass-btn-primary"
+                      style="padding: 8px 14px; font-size: 11px; width: auto; background: rgba(231,76,60,0.2); color: #ff5b5b; border: 1px solid rgba(231,76,60,0.3);"
+                      (click)="confirmDelete(item)">DELETE</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+      <!-- ── USER MANAGEMENT ── -->
+      <div *ngIf="activeTab === 'users'" class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+          <h2 class="card-title" style="margin: 0;">System Users</h2>
+          <div
+            style="background: rgba(255,255,255,0.05); padding: 0 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; width: 300px; height: 42px;">
+            <i class="fas fa-search" style="color: var(--accent-gold); opacity: 0.5;"></i>
+            <input type="text" [(ngModel)]="searchText" placeholder="Search users..."
+              style="background: none; border: none; color: white; outline: none; width: 100%; font-size: 13px;">
+          </div>
+        </div>
+
+        <div class="glass-table-container">
+          <table class="glass-table users-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Authentication</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of filteredItems; let i = index; trackBy: trackById">
+                <td>
+                  <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="small-avatar"
+                      style="width: 45px; height: 45px; background: rgba(255,255,255,0.12); font-weight: 800; color: var(--accent-gold); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; overflow: hidden;">
+                      <img *ngIf="u.picture" [src]="u.picture" style="width: 100%; height: 100%; object-fit: cover;" />
+                      <span *ngIf="!u.picture">{{ (u.name || u.email).charAt(0).toUpperCase() }}</span>
+                    </div>
+                    <div>
+                      <p style="font-weight: 700; color: white; margin: 0; font-size: 15px;">{{ u.name || 'Anonymous' }}
+                      </p>
+                      <p style="font-size: 12px; opacity: 0.5; margin: 0;">{{ u.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #3498db; background: rgba(52,152,219,0.15); padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(52,152,219,0.3);">
+                    <i [class]="u.provider === 'google' ? 'fab fa-google' : 'fas fa-envelope'"></i> {{ u.provider }}
+                  </span>
+                </td>
+                <td><span
+                    style="font-size: 11px; font-weight: 800; color: white; background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 20px;">{{
+                    u.role || 'STUDENT' }}</span></td>
+                <td>
+                  <div style="display: flex; gap: 10px;">
+                    <button class="glass-btn-primary"
+                      style="padding: 8px 15px; font-size: 11px; width: auto; background: rgba(255,255,255,0.1); color: white;"
+                      (click)="editUser(u)">EDIT</button>
+                    <button class="glass-btn-primary"
+                      style="padding: 8px 15px; font-size: 11px; width: auto; background: rgba(231,76,60,0.2); color: #ff5b5b; border: 1px solid rgba(231,76,60,0.3);"
+                      (click)="removeUser(u)">REMOVE</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ── DETAIL AUDIT DRAWER ── -->
+<div class="drawer-backdrop" *ngIf="selectedItem" [class.drawer-open]="isDrawerOpen" (click)="closeModal()"></div>
+<div class="drawer glass-card" *ngIf="selectedItem" [class.drawer-open]="isDrawerOpen">
+  <div class="drawer-header"
+    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h3 style="color: var(--accent-gold); font-size: 22px; margin: 0; font-weight: 800;"><i
+        class="fas fa-info-circle"></i> Item Details</h3>
+    <button (click)="closeModal()"
+      style="background: rgba(255,255,255,0.1); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 20px;">×</button>
+  </div>
+
+  <div class="drawer-image-container" [class.zoomed]="isImageZoomed" (click)="toggleZoom()"
+    style="border-radius: 25px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); margin-bottom: 30px; cursor: zoom-in; position: relative; transition: all 0.3s ease;">
+    <img [src]="selectedItem.photo || 'assets/lost-found.png'" [style.max-height]="isImageZoomed ? 'none' : '300px'"
+      style="width: 100%; height: auto; object-fit: contain; display: block; transition: all 0.3s ease;" />
+    <div
+      style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.6); padding: 5px 10px; border-radius: 12px; font-size: 11px; color: white;">
+      <i [class]="isImageZoomed ? 'fas fa-search-minus' : 'fas fa-search-plus'"></i> {{ isImageZoomed ? 'Click to
+      minimize' : 'Click to zoom' }}
+    </div>
+  </div>
+
+  <div style="display: grid; gap: 20px;">
+    <div
+      style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);">
+      <label
+        style="display: block; font-size: 11px; text-transform: uppercase; color: var(--accent-gold); font-weight: 800; margin-bottom: 8px; letter-spacing: 1px;">Item
+        Name</label>
+      <p style="color: white; font-weight: 700; margin: 0; font-size: 18px;">
+        {{selectedItem.name}}
+        <span
+          style="font-size: 10px; margin-left: 10px; padding: 4px 8px; border-radius: 10px; border: 1px solid currentColor;"
+          [style.color]="selectedItem.type === 'lost' ? '#e74c3c' : '#2ecc71'">
+          {{ selectedItem.type | uppercase }}
+        </span>
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+      <div
+        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);">
+        <label
+          style="font-size: 10px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 5px;">Category</label>
+        <p style="color: white; font-weight: 700; margin: 0;">{{selectedItem.category}}</p>
+      </div>
+      <div
+        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);">
+        <label style="font-size: 10px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 5px;">Status</label>
+        <span class="status-badge" [ngClass]="getStatus(selectedItem)">{{ getStatus(selectedItem) | titlecase }}</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+      <div
+        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);">
+        <label
+          style="font-size: 10px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 5px;">Location</label>
+        <p style="color: white; font-weight: 700; margin: 0; font-size: 14px;"><i class="fas fa-map-marker-alt"
+            style="color: var(--accent-gold); margin-right: 5px;"></i> {{selectedItem.location}}</p>
+      </div>
+      <div
+        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);">
+        <label style="font-size: 10px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 5px;">Date
+          Reported</label>
+        <p style="color: white; font-weight: 700; margin: 0; font-size: 14px;"><i class="fas fa-calendar-alt"
+            style="color: var(--accent-gold); margin-right: 5px;"></i> {{selectedItem.date | date:'mediumDate'}}</p>
+      </div>
+    </div>
+
+    <div
+      style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);">
+      <label
+        style="font-size: 11px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 8px;">Description</label>
+      <p style="color: white; font-size: 14px; line-height: 1.6; margin: 0; opacity: 0.8; white-space: pre-wrap;">
+        {{selectedItem.description || 'No description provided.'}}</p>
+    </div>
+
+    <div
+      style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);">
+      <label style="font-size: 11px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 8px;">Reporter
+        Info</label>
+      <p style="color: var(--accent-gold); font-weight: 700; margin: 0;">{{ resolveClaimantName(selectedItem) }}</p>
+      <p style="color: white; font-size: 12px; margin-top: 5px; opacity: 0.7;"><i class="fas fa-envelope"></i> {{
+        resolveClaimantEmail(selectedItem) }}</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
+      <!-- APPROVE: only for pending items -->
+      <ng-container *ngIf="canApprove(selectedItem)">
+        <button class="glass-btn-primary" style="background: #2ecc71; color: black; font-size: 12px;"
+          (click)="approve(selectedItem)">
+          <i *ngIf="isStatusLoading(selectedItem)" class="fas fa-spinner fa-spin"></i>
+          {{ selectedItem.type === 'claim_request' ? 'APPROVE CLAIM' : 'APPROVE REPORT' }}
+        </button>
+      </ng-container>
+
+      <!-- REJECT: only for pending items -->
+      <ng-container *ngIf="canReject(selectedItem)">
+        <button class="glass-btn-primary" style="background: #e74c3c; color: white; font-size: 12px;"
+          (click)="reject(selectedItem)">
+          <i *ngIf="isStatusLoading(selectedItem)" class="fas fa-spinner fa-spin"></i>
+          REJECT
+        </button>
+      </ng-container>
+
+      <!-- MARK AS CLAIMED: only for APPROVED claims (not reports) -->
+      <ng-container *ngIf="canMarkClaimed(selectedItem)">
+        <button class="glass-btn-primary"
+          style="background: var(--accent-gold); color: black; grid-column: span 2;"
+          (click)="markClaimed(selectedItem)">
+          <i *ngIf="isStatusLoading(selectedItem)" class="fas fa-spinner fa-spin"></i>
+          <i *ngIf="!isStatusLoading(selectedItem)" class="fas fa-check-double"></i>
+          MARK AS CLAIMED
+        </button>
+      </ng-container>
+
+      <!-- CLAIMED badge (final state) -->
+      <ng-container *ngIf="getStatus(selectedItem) === 'claimed'">
+        <button class="glass-btn-primary"
+          style="background: rgba(46,204,113,0.15); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); grid-column: span 2;"
+          disabled>
+          <i class="fas fa-box-open"></i> ✓ ITEM CLAIMED
+        </button>
+      </ng-container>
+
+      <!-- UNCLAIMED badge for reports (visible, not claimable from here) -->
+      <ng-container *ngIf="selectedItem.type !== 'claim_request' && getStatus(selectedItem) === 'unclaimed'">
+        <div style="grid-column: span 2; background: rgba(255,179,0,0.08); border: 1px solid rgba(255,179,0,0.2); border-radius: 12px; padding: 12px; text-align: center; font-size: 12px; color: var(--accent-gold); font-weight: 700;">
+          <i class="fas fa-eye"></i> PUBLICLY VISIBLE — Awaiting user claim
+        </div>
+      </ng-container>
+
+      <!-- DELETE -->
+      <button class="glass-btn-primary"
+        style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,91,91,0.3); color: #ff5b5b; grid-column: span 2;"
+        (click)="confirmDelete(selectedItem)">
+        <i *ngIf="isStatusLoading(selectedItem)" class="fas fa-spinner fa-spin"></i>
+        DELETE ITEM
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROOF VIEWER MODAL (CLAIMS) ── -->
+<div *ngIf="proofItem"
+  style="position: fixed; inset: 0; z-index: 10002; background: rgba(0,0,10,0.85); backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center;">
+  <div class="glass-card"
+    style="width: 550px; max-height: 90vh; overflow-y: auto; padding: 40px; border: 1px solid rgba(255,179,0,0.2); box-shadow: 0 20px 60px rgba(0,0,0,0.8);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+      <h3 style="color: var(--accent-gold); font-size: 22px; font-weight: 800; margin: 0;"><i
+          class="fas fa-file-contract"></i> Claim Proof</h3>
+      <button (click)="closeProof()"
+        style="background: rgba(255,255,255,0.1); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 18px;">×</button>
+    </div>
+
+    <!-- Proof Image -->
+    <div
+      style="margin-bottom: 25px; background: rgba(0,0,0,0.4); border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; display: flex; justify-content: center; align-items: center; min-height: 200px;">
+      <img *ngIf="proofItem.photo" [src]="proofItem.photo" alt="Proof Image"
+        style="max-width: 100%; max-height: 400px; object-fit: contain;" />
+      <div *ngIf="!proofItem.photo" style="padding: 40px; color: rgba(255,255,255,0.3); text-align: center;">
+        <i class="fas fa-image-slash" style="font-size: 40px; margin-bottom: 10px; display: block;"></i>
+        <p>No proof image provided.</p>
+      </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div style="display: grid; gap: 15px;">
+      <div
+        style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+        <label
+          style="display: block; font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 5px;">Item
+          Name</label>
+        <p style="color: white; font-weight: 700; margin: 0; font-size: 16px;">{{ proofItem.name }}</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div
+          style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+          <label
+            style="display: block; font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 5px;">Claimant
+            Info</label>
+          <p style="color: var(--accent-gold); font-weight: 700; margin: 0;">{{ proofItem.claimant_name ||
+            proofItem.reportedBy }}</p>
+          <p style="color: white; font-size: 12px; margin-top: 5px; opacity: 0.7;">
+            <i class="fas fa-envelope"></i> {{ proofItem.claimant_email || proofItem.reportedBy }}<br>
+            <i class="fas fa-phone" *ngIf="proofItem.contact_number"></i> {{ proofItem.contact_number }}
+          </p>
+        </div>
+        <div
+          style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+          <label
+            style="display: block; font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 5px;">Status</label>
+          <span class="status-badge" [ngClass]="getStatus(proofItem)">{{ getStatus(proofItem) | titlecase }}</span>
+        </div>
+      </div>
+
+      <div
+        style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+        <label
+          style="display: block; font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 5px;">Lost
+          Location & Date</label>
+        <p style="color: white; font-weight: 600; margin: 0; font-size: 14px;"><i class="fas fa-map-marker-alt"
+            style="color: var(--accent-gold); margin-right: 5px;"></i> {{ proofItem.location || 'Not specified' }}
+          &nbsp;|&nbsp; <i class="fas fa-calendar-alt" style="color: var(--accent-gold); margin-right: 5px;"></i> {{
+          (proofItem.date | date:'mediumDate') || 'Not specified' }}</p>
+      </div>
+
+      <div
+        style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+        <label
+          style="display: block; font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 8px;">Claim
+          Description / Additional Proof</label>
+        <p style="color: white; font-size: 14px; line-height: 1.6; margin: 0; opacity: 0.9; white-space: pre-wrap;">{{
+          proofItem.description || 'No description provided.' }}</p>
+
+        <div *ngIf="proofItem.additional_notes"
+          style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.05);">
+          <label
+            style="display: block; font-size: 11px; text-transform: uppercase; color: var(--accent-gold); margin-bottom: 5px; opacity: 0.7;">Additional
+            Notes</label>
+          <p style="color: white; font-size: 13px; font-style: italic; opacity: 0.8; margin: 0;">{{
+            proofItem.additional_notes }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px;">
+      <button *ngIf="canApprove(proofItem)" class="glass-btn-primary"
+        style="background: #2ecc71; color: black; font-weight: 800;"
+        (click)="approve(proofItem); closeProof()">APPROVE CLAIM</button>
+      <button *ngIf="canReject(proofItem)" class="glass-btn-primary"
+        style="background: #e74c3c; color: white; font-weight: 800;"
+        (click)="reject(proofItem); closeProof()">REJECT CLAIM</button>
+      <button *ngIf="canMarkClaimed(proofItem)" class="glass-btn-primary"
+        style="background: var(--accent-gold); color: black; font-weight: 800; grid-column: span 2;"
+        (click)="markClaimed(proofItem); closeProof()">MARK AS CLAIMED</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── AUDIT CONFIRMATION OVERLAY ── -->
+<div class="confirm-backdrop" *ngIf="confirmAction"
+  style="position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,10,0.85); backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center;">
+  <div class="glass-card"
+    style="width: 450px; padding: 40px; text-align: center; border: 1px solid rgba(255,179,0,0.2); box-shadow: 0 20px 60px rgba(0,0,0,0.8);">
+    <div
+      style="width: 80px; height: 80px; background: rgba(255,179,0,0.1); color: var(--accent-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 25px;">
+      <i
+        [class]="confirmAction === 'delete' || confirmAction === 'remove-user' ? 'fas fa-trash-alt' : 'fas fa-shield-alt'"></i>
+    </div>
+    <h3 style="color: white; margin-bottom: 15px; font-size: 24px; font-weight: 800;">Confirm Action</h3>
+    <p style="color: rgba(255,255,255,0.7); line-height: 1.6; margin-bottom: 35px; font-size: 16px;">{{confirmMessage}}
+    </p>
+    <div style="display: flex; gap: 15px;">
+      <button class="glass-btn-primary" style="flex: 1; min-width: 0; background: var(--accent-gold); color: black;"
+        (click)="executeAction()">CONFIRM</button>
+      <button class="glass-btn-primary"
+        style="flex: 1; min-width: 0; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); box-shadow: none;"
+        (click)="cancelAction()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT USER MODAL ── -->
+<div *ngIf="editUserModal"
+  style="position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,10,0.85); backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center;">
+  <div class="glass-card"
+    style="width: 450px; padding: 40px; border: 1px solid rgba(255,179,0,0.2); box-shadow: 0 20px 60px rgba(0,0,0,0.8);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+      <h3 style="color: var(--accent-gold); font-size: 20px; font-weight: 800; margin: 0;"><i
+          class="fas fa-user-edit"></i> Edit User</h3>
+      <button (click)="cancelEditUser()"
+        style="background: rgba(255,255,255,0.1); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 18px;">×</button>
+    </div>
+    <div style="margin-bottom: 20px;">
+      <label
+        style="display: block; font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 1px;">Email</label>
+      <p style="color: var(--accent-gold); font-weight: 700; margin: 0;">{{ editUserTarget?.email }}</p>
+    </div>
+    <div style="margin-bottom: 30px;">
+      <label
+        style="display: block; font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 1px;">Display
+        Name</label>
+      <input type="text" [(ngModel)]="editUserName" placeholder="Enter new name..."
+        style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 18px; color: white; font-size: 16px; outline: none;" />
+    </div>
+    <div style="display: flex; gap: 15px;">
+      <button class="glass-btn-primary" style="flex: 1; background: var(--accent-gold); color: black;"
+        (click)="saveEditUser()">SAVE</button>
+      <button class="glass-btn-primary"
+        style="flex: 1; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1);"
+        (click)="cancelEditUser()">CANCEL</button>
+    </div>
+  </div>
+</div>

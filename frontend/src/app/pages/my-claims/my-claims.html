@@ -1,0 +1,177 @@
+<div class="dashboard-layout">
+  <!-- TOAST NOTIFICATION -->
+  <div *ngIf="toast" [ngClass]="toast.type === 'success' ? 'toast toast-success' : 'toast toast-error'"
+    style="position: fixed; top: 30px; right: 30px; z-index: 9999; padding: 15px 25px; border-radius: 12px; backdrop-filter: blur(10px); color: white; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+    <i [class]="toast.type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+    <button (click)="toast = null" style="background: none; border: none; color: white; cursor: pointer; opacity: 0.5;">×</button>
+  </div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar" [class.sidebar-hidden]="hideSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-text">
+          <h1>Lost&Found</h1>
+          <span>Management System</span>
+        </div>
+        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+      </div>
+
+      <div class="profile-wrapper">
+        <div class="profile-sidebar-btn">
+          <div class="small-avatar">
+            <img *ngIf="profileImage" [src]="profileImage" alt="Profile"
+              style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover" />
+            <span *ngIf="!profileImage">{{ welcomeName.charAt(0) }}</span>
+          </div>
+          <div>
+            <h3>{{ welcomeName }}</h3>
+            <p>Student Account</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a routerLink="/dashboard" routerLinkActive="active-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a routerLink="/report-items" routerLinkActive="active-link"><i class="fas fa-plus-circle"></i> Report Items</a>
+        <a routerLink="/my-claims" routerLinkActive="active-link"><i class="fas fa-file-invoice"></i> My Claims</a>
+        <a routerLink="/settings" routerLinkActive="active-link"><i class="fas fa-cog"></i> Settings</a>
+        <button class="logout-btn" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </aside>
+
+    <button class="show-sidebar-btn" *ngIf="hideSidebar" (click)="toggleSidebar()">☰</button>
+
+    <main class="main-content" [class.main-expand]="hideSidebar">
+      <div class="topbar">
+        <h1><i class="fas fa-file-invoice"></i> My Claims</h1>
+        <p>Track the status of items you've requested to claim.</p>
+      </div>
+
+      <!-- ── STATS ROW ── -->
+      <div class="stats-row"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+        <div class="stat-card" style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 15px;">
+          <div style="background: rgba(255,255,255,0.1); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white;">
+            <i class="fas fa-list"></i>
+          </div>
+          <div>
+            <div style="font-size: 24px; font-weight: 800; color: white;">{{ totalClaims }}</div>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.5);">Total Claims</div>
+          </div>
+        </div>
+        <div class="stat-card" style="background: rgba(255,179,0,0.05); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,179,0,0.1); display: flex; align-items: center; gap: 15px;">
+          <div style="background: rgba(255,179,0,0.15); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--accent-gold);">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div>
+            <div style="font-size: 24px; font-weight: 800; color: white;">{{ pendingCount }}</div>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.5);">Pending Review</div>
+          </div>
+        </div>
+        <div class="stat-card" style="background: rgba(46,204,113,0.05); padding: 20px; border-radius: 16px; border: 1px solid rgba(46,204,113,0.1); display: flex; align-items: center; gap: 15px;">
+          <div style="background: rgba(46,204,113,0.15); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #2ecc71;">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div>
+            <div style="font-size: 24px; font-weight: 800; color: white;">{{ approvedCount }}</div>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.5);">Approved (Awaiting Pickup)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FILTERS ── -->
+      <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; align-items: center; justify-content: space-between;">
+        <div style="display: flex; gap: 10px; background: rgba(255,255,255,0.05); padding: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
+          <button (click)="filterStatus = 'all'" [style.background]="filterStatus === 'all' ? 'var(--accent-gold)' : 'transparent'" [style.color]="filterStatus === 'all' ? 'black' : 'white'" style="padding: 8px 15px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;">All</button>
+          <button (click)="filterStatus = 'pending'" [style.background]="filterStatus === 'pending' ? 'var(--accent-gold)' : 'transparent'" [style.color]="filterStatus === 'pending' ? 'black' : 'white'" style="padding: 8px 15px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;">Pending</button>
+          <button (click)="filterStatus = 'approved'" [style.background]="filterStatus === 'approved' ? 'var(--accent-gold)' : 'transparent'" [style.color]="filterStatus === 'approved' ? 'black' : 'white'" style="padding: 8px 15px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;">Approved</button>
+          <button (click)="filterStatus = 'claimed'" [style.background]="filterStatus === 'claimed' ? 'var(--accent-gold)' : 'transparent'" [style.color]="filterStatus === 'claimed' ? 'black' : 'white'" style="padding: 8px 15px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;">Claimed</button>
+          <button (click)="filterStatus = 'rejected'" [style.background]="filterStatus === 'rejected' ? 'var(--accent-gold)' : 'transparent'" [style.color]="filterStatus === 'rejected' ? 'black' : 'white'" style="padding: 8px 15px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;">Rejected</button>
+        </div>
+        <div class="glass-input-group" style="margin-bottom: 0; min-width: 250px;">
+          <input type="text" [(ngModel)]="searchText" placeholder="Search claims..." style="padding: 10px 15px; font-size: 13px; margin: 0; width: 100%;" />
+        </div>
+      </div>
+
+      <!-- ── CLAIMS LIST ── -->
+      <div *ngIf="loading" style="text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">
+        <i class="fas fa-spinner fa-spin" style="font-size: 30px; margin-bottom: 15px;"></i>
+        <p>Loading your claims...</p>
+      </div>
+
+      <div *ngIf="!loading && filteredClaims.length === 0" style="text-align: center; padding: 60px; color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.02); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1);">
+        <i class="fas fa-folder-open" style="font-size: 50px; margin-bottom: 20px; display: block;"></i>
+        <p>No claims found.</p>
+        <button routerLink="/dashboard" style="margin-top: 15px; padding: 10px 20px; background: var(--accent-gold); color: black; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;">Browse Items</button>
+      </div>
+
+      <div *ngIf="!loading && filteredClaims.length > 0" style="display: flex; flex-direction: column; gap: 15px;">
+        <div *ngFor="let claim of filteredClaims; trackBy: trackById"
+             class="claim-row"
+             style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; display: flex; gap: 20px; align-items: flex-start; transition: 0.3s;">
+          
+          <img [src]="claim.photo || claim.report_photo || 'assets/lost-found.png'" alt="Item"
+               style="width: 80px; height: 80px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;" />
+          
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 5px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <h3 style="margin: 0; font-size: 18px; color: white; font-weight: 700;">{{ claim.item_name || claim.name }}</h3>
+              
+              <div [style.background]="getStatusColor(claim.status)" [style.color]="getStatusTextColor(claim.status)"
+                   style="padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
+                <i [class]="getStatusIcon(claim.status)"></i> {{ getStatusLabel(claim.status) | uppercase }}
+              </div>
+            </div>
+            
+            <div style="font-size: 13px; color: rgba(255,255,255,0.6); display: flex; gap: 15px; margin-top: 5px;">
+              <span><i class="fas fa-calendar-alt"></i> {{ claim.created_at | date:'MMM dd, yyyy' }}</span>
+              <span *ngIf="claim.location"><i class="fas fa-map-marker-alt"></i> {{ claim.location }}</span>
+            </div>
+            
+            <p style="margin: 10px 0 0; font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.5; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
+              <strong>Proof provided:</strong> {{ claim.description || claim.proof_description || 'No description provided' }}
+            </p>
+            
+            <div *ngIf="claim.additional_notes" style="margin-top: 10px; font-size: 13px; color: #ffb300; background: rgba(255,179,0,0.1); padding: 10px; border-radius: 8px; border-left: 3px solid #ffb300;">
+              <strong>Admin Note:</strong> {{ claim.additional_notes }}
+            </div>
+          </div>
+
+          <div *ngIf="canCancel(claim)" style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+            <button (click)="promptCancel(claim)"
+                    style="padding: 10px 15px; background: rgba(231,76,60,0.1); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; transition: 0.3s; display: flex; align-items: center; gap: 8px;"
+                    onmouseover="this.style.background='rgba(231,76,60,0.2)'"
+                    onmouseout="this.style.background='rgba(231,76,60,0.1)'">
+              <i class="fas fa-times"></i> Cancel Claim
+            </button>
+          </div>
+        </div>
+      </div>
+      
+    </main>
+  </div>
+</div>
+
+<!-- CANCEL CONFIRMATION MODAL -->
+<div *ngIf="cancelTarget" style="position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,10,0.85); backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center;">
+  <div class="glass-card" style="width: 400px; padding: 40px; border: 1px solid rgba(231,76,60,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.8); text-align: center;">
+    <div style="font-size: 50px; color: #e74c3c; margin-bottom: 20px;">
+      <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <h3 style="color: white; font-size: 20px; font-weight: 800; margin: 0 0 10px;">Cancel Claim Request?</h3>
+    <p style="color: rgba(255,255,255,0.6); font-size: 14px; line-height: 1.5; margin-bottom: 30px;">
+      Are you sure you want to cancel your claim for <strong>{{ cancelTarget.item_name || cancelTarget.name }}</strong>? This action cannot be undone.
+    </p>
+    
+    <div style="display: flex; gap: 15px;">
+      <button (click)="cancelTarget = null" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; cursor: pointer; font-weight: 700;">No, Keep It</button>
+      <button (click)="confirmCancel()" [disabled]="cancelLoading" style="flex: 1; padding: 12px; background: #e74c3c; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 8px;" [style.opacity]="cancelLoading ? '0.7' : '1'">
+        <i *ngIf="cancelLoading" class="fas fa-spinner fa-spin"></i>
+        Yes, Cancel
+      </button>
+    </div>
+  </div>
+</div>

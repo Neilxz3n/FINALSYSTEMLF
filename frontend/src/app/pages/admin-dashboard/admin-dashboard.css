@@ -1,0 +1,601 @@
+/* ADMIN DASHBOARD - Institutional Glassmorphism Theme Overrides */
+
+.admin-layout {
+  min-height: 100vh;
+  background: var(--primary-bg);
+  color: white;
+}
+
+/* Sidebar Specific Buttons */
+.sidebar-btn {
+  text-decoration: none;
+  color: white;
+  padding: 16px 20px;
+  border-radius: 15px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.sidebar-btn i {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 18px;
+  transition: 0.3s;
+}
+
+.sidebar-btn:hover, .sidebar-btn.active-link {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 179, 0, 0.3);
+  transform: translateX(5px);
+  color: var(--accent-gold);
+}
+
+.sidebar-btn:hover i, .sidebar-btn.active-link i {
+  color: var(--accent-gold);
+  transform: scale(1.1);
+}
+
+/* Action Buttons in Tables (Removed icon styles, now using standard text buttons) */
+
+/* Stats Cards Design System */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.stat-card-mini {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 24px 28px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 120px;
+  box-sizing: border-box;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card-mini::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.03), transparent 70%);
+  pointer-events: none;
+}
+
+.stat-card-mini.card-reports:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 179, 0, 0.35);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 179, 0, 0.08);
+}
+
+.stat-card-mini.card-recovered:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(46, 204, 113, 0.35);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 20px rgba(46, 204, 113, 0.08);
+}
+
+.stat-card-mini.card-users:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(52, 152, 219, 0.35);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 20px rgba(52, 152, 219, 0.08);
+}
+
+.stat-card-mini.card-claims:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(231, 76, 60, 0.35);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 20px rgba(231, 76, 60, 0.08);
+}
+
+.stat-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.stat-card-mini:hover .stat-icon {
+  transform: scale(1.1);
+}
+
+.stat-icon.icon-gold {
+  background: rgba(255, 179, 0, 0.1);
+  color: var(--accent-gold);
+}
+
+.stat-icon.icon-green {
+  background: rgba(46, 204, 113, 0.1);
+  color: #2ecc71;
+}
+
+.stat-icon.icon-blue {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+}
+
+.stat-icon.icon-red {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+}
+
+.stat-info h3 {
+  font-size: 28px;
+  font-weight: 800;
+  color: white;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.stat-info p {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+  margin: 4px 0 0 0;
+  font-weight: 500;
+}
+
+/* Detail Drawer Custom Styles */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 480px;
+  height: 100vh;
+  z-index: 1001;
+  padding: 40px;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.5);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 5, 20, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.drawer.drawer-open {
+  transform: translateX(0);
+}
+
+.drawer-backdrop.drawer-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Image Zoom */
+.drawer-image-container.zoomed {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90vw;
+  max-width: 900px;
+  height: auto;
+  max-height: 90vh;
+  z-index: 10005;
+  cursor: zoom-out;
+  box-shadow: 0 30px 100px rgba(0,0,0,0.8);
+}
+
+/* Pagination Overrides */
+.page-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: var(--accent-gold);
+  color: black;
+  transform: scale(1.1);
+}
+
+.page-btn:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+/* ── SYSTEM ACTIVITY FEED ── */
+.activity-feed-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 500px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.activity-log-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.activity-log-item:hover {
+  transform: translateX(5px);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.activity-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+/* Activity specific colors */
+.activity-icon-circle.report-submitted {
+  background: rgba(52, 152, 219, 0.15);
+  color: #3498db;
+  border: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.activity-icon-circle.claim-submitted {
+  background: rgba(241, 196, 15, 0.15);
+  color: #f1c40f;
+  border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+.activity-icon-circle.claim-approved {
+  background: rgba(46, 204, 113, 0.15);
+  color: #2ecc71;
+  border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.activity-icon-circle.item-claimed {
+  background: #2ecc71;
+  color: #0c3e1e;
+  border: 1px solid rgba(46, 204, 113, 0.5);
+}
+
+.activity-icon-circle.report-deleted,
+.activity-icon-circle.claim-request-deleted {
+  background: rgba(231, 76, 60, 0.15);
+  color: #e74c3c;
+  border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.activity-details {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.activity-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.activity-action {
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.activity-item-name {
+  color: var(--accent-gold);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.activity-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.activity-user i,
+.activity-date i {
+  margin-right: 4px;
+}
+
+.no-activity-message {
+  text-align: center;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* =============================================
+   REPORTS TABLE LAYOUT FIXES
+   Properly balances columns, prevents overflow,
+   and resizes action buttons to fit inline.
+   Scope: Reports tab ONLY (.reports-table).
+   ============================================= */
+
+/* Prevent container from causing horizontal page overflow */
+.glass-table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Force fixed layout so columns respect assigned widths */
+.reports-table {
+  table-layout: fixed;
+}
+
+/* Balance column widths for the Reports table (6 columns) */
+.reports-table th:nth-child(1),
+.reports-table td:nth-child(1) { width: 26%; }
+.reports-table th:nth-child(2),
+.reports-table td:nth-child(2) { width: 9%; }
+.reports-table th:nth-child(3),
+.reports-table td:nth-child(3) { width: 14%; }
+.reports-table th:nth-child(4),
+.reports-table td:nth-child(4) { width: 17%; }
+.reports-table th:nth-child(5),
+.reports-table td:nth-child(5) { width: 11%; }
+.reports-table th:nth-child(6),
+.reports-table td:nth-child(6) { width: 23%; }
+
+/* Prevent text blowing out of cells */
+.reports-table td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Allow Item Name column (with photo + name) to wrap naturally */
+.reports-table td:nth-child(1) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* =============================================
+   TABLE ACTION BUTTON FIXES
+   Override the global glass-btn-primary defaults
+   (min-width:200px, min-height:52px) so buttons
+   fit inline inside table rows without overflow.
+   Scope: Reports tab ONLY (.reports-table).
+   ============================================= */
+
+.reports-table td .glass-btn-primary,
+.reports-table td button:not(.view-btn):not(.filter-btn):not(.page-btn) {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: auto !important;
+  padding: 6px 10px !important;
+  font-size: 10px !important;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Action button container inside table cells */
+.reports-table td:last-child div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* =============================================
+   CLAIMS TABLE LAYOUT FIXES
+   Scope: Claims tab ONLY (.claims-table).
+   7 columns: Report Item, Type, Claimant, Location, Status, Date, Actions
+   ============================================= */
+
+.claims-table {
+  table-layout: fixed;
+}
+
+/* Balance column widths for the Claims table (7 columns) */
+.claims-table th:nth-child(1),
+.claims-table td:nth-child(1) { width: 22%; }
+.claims-table th:nth-child(2),
+.claims-table td:nth-child(2) { width: 8%; }
+.claims-table th:nth-child(3),
+.claims-table td:nth-child(3) { width: 18%; }
+.claims-table th:nth-child(4),
+.claims-table td:nth-child(4) { width: 15%; }
+.claims-table th:nth-child(5),
+.claims-table td:nth-child(5) { width: 10%; }
+.claims-table th:nth-child(6),
+.claims-table td:nth-child(6) { width: 10%; }
+.claims-table th:nth-child(7),
+.claims-table td:nth-child(7) { width: 17%; }
+
+/* Prevent text blowing out of cells */
+.claims-table td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Allow Report Item first column to wrap naturally */
+.claims-table td:nth-child(1) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* =============================================
+   USERS TABLE LAYOUT FIXES
+   Scope: Users tab ONLY (.users-table).
+   4 columns: User, Authentication, Role, Actions
+   ============================================= */
+
+.users-table {
+  table-layout: fixed;
+}
+
+/* Balance column widths for the Users table (4 columns) */
+.users-table th:nth-child(1),
+.users-table td:nth-child(1) { width: 38%; }
+.users-table th:nth-child(2),
+.users-table td:nth-child(2) { width: 22%; }
+.users-table th:nth-child(3),
+.users-table td:nth-child(3) { width: 15%; }
+.users-table th:nth-child(4),
+.users-table td:nth-child(4) { width: 25%; }
+
+/* Prevent text blowing out of cells */
+.users-table td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Allow User name column to wrap naturally */
+.users-table td:nth-child(1) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* =============================================
+   CLAIMS & USERS TABLE ACTION BUTTON FIXES
+   Override the global glass-btn-primary defaults
+   (min-width:200px, min-height:52px) so buttons
+   fit inline inside table rows without overflow.
+   ============================================= */
+
+.claims-table td .glass-btn-primary,
+.claims-table td button:not(.view-btn):not(.filter-btn):not(.page-btn),
+.users-table td .glass-btn-primary,
+.users-table td button:not(.view-btn):not(.filter-btn):not(.page-btn) {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: auto !important;
+  padding: 6px 10px !important;
+  font-size: 10px !important;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Action button container inside Claims table cells */
+.claims-table td:last-child div,
+.users-table td:last-child div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* =============================================
+   RESPONSIVE: SMALLER SCREENS
+   Keep Reports, Claims, and Users tables readable.
+   ============================================= */
+
+@media (max-width: 1200px) {
+  .reports-table td,
+  .reports-table th,
+  .claims-table td,
+  .claims-table th,
+  .users-table td,
+  .users-table th {
+    padding: 10px 12px !important;
+  }
+
+  .reports-table td .glass-btn-primary,
+  .reports-table td button:not(.view-btn):not(.filter-btn):not(.page-btn),
+  .claims-table td .glass-btn-primary,
+  .claims-table td button:not(.view-btn):not(.filter-btn):not(.page-btn),
+  .users-table td .glass-btn-primary,
+  .users-table td button:not(.view-btn):not(.filter-btn):not(.page-btn) {
+    padding: 5px 8px !important;
+    font-size: 9px !important;
+  }
+
+  .reports-table td:last-child div,
+  .claims-table td:last-child div,
+  .users-table td:last-child div {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 900px) {
+  .reports-table,
+  .claims-table,
+  .users-table {
+    font-size: 13px;
+  }
+
+  .reports-table td,
+  .reports-table th,
+  .claims-table td,
+  .claims-table th,
+  .users-table td,
+  .users-table th {
+    padding: 8px 10px !important;
+  }
+
+  .reports-table td .glass-btn-primary,
+  .reports-table td button:not(.view-btn):not(.filter-btn):not(.page-btn),
+  .claims-table td .glass-btn-primary,
+  .claims-table td button:not(.view-btn):not(.filter-btn):not(.page-btn),
+  .users-table td .glass-btn-primary,
+  .users-table td button:not(.view-btn):not(.filter-btn):not(.page-btn) {
+    padding: 4px 6px !important;
+    font-size: 8px !important;
+  }
+}
+

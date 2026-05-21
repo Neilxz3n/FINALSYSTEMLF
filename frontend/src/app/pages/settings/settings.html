@@ -1,0 +1,183 @@
+<div class="dashboard-layout">
+  <div class="dashboard-container">
+    <aside class="sidebar" [class.sidebar-hidden]="hideSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-text">
+          <h1>Lost&Found</h1>
+          <span>Management System</span>
+        </div>
+        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+      </div>
+
+      <div class="profile-wrapper">
+        <div class="profile-sidebar-btn" (click)="sidebarFileInput.click()" title="Change Profile Picture"
+          style="cursor: pointer;">
+          <div class="small-avatar">
+            <img *ngIf="profileImage" [src]="profileImage" alt="Profile"
+              style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover" />
+            <span *ngIf="!profileImage">{{ welcomeName.charAt(0) }}</span>
+          </div>
+          <div>
+            <h3>{{ welcomeName }}</h3>
+            <p>Student Account</p>
+          </div>
+          <input type="file" #sidebarFileInput style="display: none" accept="image/*"
+            (change)="onProfileImageSelected($event)" />
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a routerLink="/dashboard" routerLinkActive="active-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a routerLink="/report-items" routerLinkActive="active-link"><i class="fas fa-plus-circle"></i> Report Items</a>
+        <a routerLink="/my-claims" routerLinkActive="active-link"><i class="fas fa-file-invoice"></i> My Claims</a>
+        <a routerLink="/settings" routerLinkActive="active-link"><i class="fas fa-cog"></i> Settings</a>
+        <button class="logout-btn" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </aside>
+
+    <button class="show-sidebar-btn" *ngIf="hideSidebar" (click)="toggleSidebar()">☰</button>
+
+    <main class="main-content" [class.main-expand]="hideSidebar">
+      <div class="topbar">
+        <h1><i class="fas fa-cog"></i> System Settings</h1>
+        <p>Manage your account, security, and interface preferences.</p>
+      </div>
+
+      <div class="settings-grid">
+        <!-- ACCOUNT INFO -->
+        <div class="glass-card">
+          <h2 class="card-title">Account Information</h2>
+
+          <div class="profile-upload-section" style="display: flex; justify-content: center; margin-bottom: 30px">
+            <div class="settings-avatar-wrapper" (click)="mainFileInput.click()"
+              title="Click to change profile picture">
+              <img *ngIf="profileImage" [src]="profileImage" alt="Profile" class="main-profile-image" />
+              <div *ngIf="!profileImage" class="main-avatar-placeholder">
+                {{ welcomeName.charAt(0) }}
+              </div>
+              <div class="avatar-overlay">
+                <span><i class="fas fa-camera"></i></span>
+              </div>
+            </div>
+            <input type="file" #mainFileInput style="display: none" accept="image/*"
+              (change)="onProfileImageSelected($event)" />
+          </div>
+
+          <div class="glass-input-group">
+            <label>Full Name</label>
+            <input type="text" [(ngModel)]="welcomeName" placeholder="Enter your name" />
+          </div>
+
+          <div class="glass-input-group">
+            <label>Email Address</label>
+            <input type="email" [(ngModel)]="email" placeholder="Enter your email" />
+          </div>
+
+          @if (profileSuccess) {
+          <div
+            style="background: rgba(46, 204, 113, 0.1); color: #2ecc71; padding: 12px 16px; border-radius: 10px; margin-bottom: 15px; border: 1px solid rgba(46, 204, 113, 0.2); font-size: 14px; text-align: center;">
+            {{ profileSuccess }}
+          </div>
+          }
+          @if (profileError) {
+          <div
+            style="background: rgba(231, 76, 60, 0.1); color: #e74c3c; padding: 12px 16px; border-radius: 10px; margin-bottom: 15px; border: 1px solid rgba(231, 76, 60, 0.2); font-size: 14px; text-align: center;">
+            {{ profileError }}
+          </div>
+          }
+          <button class="glass-btn-primary" (click)="saveProfile()" [disabled]="saveLoading">
+            @if (saveLoading) {
+            <span class="btn-loading-content"><span class="btn-spinner"></span> SAVING...</span>
+            } @else {
+            <span>Save Profile</span>
+            }
+          </button>
+        </div>
+
+        <!-- SECURITY -->
+        <div class="glass-card">
+          <h2 class="card-title">Security & Password</h2>
+
+          <div class="glass-input-group">
+            <label>Current Password</label>
+            <div class="password-input-wrapper" style="position: relative;">
+              <input [type]="showCurrentPwd ? 'text' : 'password'" [(ngModel)]="currentPassword"
+                placeholder="Current password" />
+              <span class="eye-icon" (click)="showCurrentPwd = !showCurrentPwd"
+                style="position: absolute; right: 15px; top: 15px; cursor: pointer;">
+                {{ showCurrentPwd ? '🙈' : '👁️' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="glass-input-group">
+            <label>New Password</label>
+            <div class="password-input-wrapper" style="position: relative;">
+              <input [type]="showNewPwd ? 'text' : 'password'" [(ngModel)]="newPassword" placeholder="New password" />
+              <span class="eye-icon" (click)="showNewPwd = !showNewPwd"
+                style="position: absolute; right: 15px; top: 15px; cursor: pointer;">
+                {{ showNewPwd ? '🙈' : '👁️' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="glass-input-group">
+            <label>Confirm Password</label>
+            <div class="password-input-wrapper" style="position: relative;">
+              <input [type]="showConfirmPwd ? 'text' : 'password'" [(ngModel)]="confirmPassword"
+                placeholder="Confirm new password" />
+              <span class="eye-icon" (click)="showConfirmPwd = !showConfirmPwd"
+                style="position: absolute; right: 15px; top: 15px; cursor: pointer;">
+                {{ showConfirmPwd ? '🙈' : '👁️' }}
+              </span>
+            </div>
+          </div>
+
+          @if (passwordSuccess) {
+          <div
+            style="background: rgba(46, 204, 113, 0.1); color: #2ecc71; padding: 12px 16px; border-radius: 10px; margin-bottom: 15px; border: 1px solid rgba(46, 204, 113, 0.2); font-size: 14px; text-align: center;">
+            {{ passwordSuccess }}
+          </div>
+          }
+          @if (passwordError) {
+          <div
+            style="background: rgba(231, 76, 60, 0.1); color: #e74c3c; padding: 12px 16px; border-radius: 10px; margin-bottom: 15px; border: 1px solid rgba(231, 76, 60, 0.2); font-size: 14px; text-align: center;">
+            {{ passwordError }}
+          </div>
+          }
+          <button class="glass-btn-primary" (click)="updatePassword()" [disabled]="passwordLoading">
+            @if (passwordLoading) {
+            <span class="btn-loading-content"><span class="btn-spinner"></span> UPDATING...</span>
+            } @else {
+            <span>Update Password</span>
+            }
+          </button>
+        </div>
+
+        <!-- APPEARANCE & OTHERS -->
+        <div class="glass-card" style="grid-column: span 2">
+          <h2 class="card-title">Interface Preferences</h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="appearance-buttons">
+              <button class="glass-mode-btn" [class.active-mode]="darkMode" (click)="setDarkMode()">
+                🌙 Dark Theme
+              </button>
+              <button class="glass-mode-btn" [class.active-mode]="!darkMode" (click)="setLightMode()">
+                ☀️ Light Theme
+              </button>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: flex-end;">
+              <button (click)="logout()"
+                style="background: rgba(255,91,91,0.1); color: #ff5b5b; border: 1px solid #ff5b5b; padding: 15px 30px; border-radius: 15px; font-weight: 700; cursor: pointer; transition: 0.3s;">
+                <i class="fas fa-sign-out-alt"></i> Logout Account
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

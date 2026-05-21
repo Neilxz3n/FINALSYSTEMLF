@@ -1,0 +1,375 @@
+<div class="dashboard-layout">
+  <div class="dashboard-container">
+    <aside class="sidebar" [class.sidebar-hidden]="hideSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-text">
+          <h1>Lost&Found</h1>
+          <span>Management System</span>
+        </div>
+        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+      </div>
+
+      <div class="profile-wrapper">
+        <div class="profile-sidebar-btn">
+          <div class="small-avatar">
+            <img *ngIf="profileImage" [src]="profileImage" alt="Profile"
+              style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover" />
+            <span *ngIf="!profileImage">{{ welcomeName.charAt(0) }}</span>
+          </div>
+          <div>
+            <h3>{{ welcomeName }}</h3>
+            <p>Student Account</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a routerLink="/dashboard" routerLinkActive="active-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a routerLink="/report-items" routerLinkActive="active-link"><i class="fas fa-plus-circle"></i> Report Items</a>
+        <a routerLink="/claim-request" routerLinkActive="active-link"><i class="fas fa-file-invoice"></i> Requests
+          Claims</a>
+        <a routerLink="/settings" routerLinkActive="active-link"><i class="fas fa-cog"></i> Settings</a>
+        <button class="logout-btn" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </aside>
+
+    <button class="show-sidebar-btn" *ngIf="hideSidebar" (click)="toggleSidebar()">☰</button>
+
+    <main class="main-content" [class.main-expand]="hideSidebar">
+      <div class="topbar">
+        <h1><i class="fas fa-clipboard-check"></i> Submit Claim</h1>
+        <p>Provide evidence to verify ownership and recover your item.</p>
+      </div>
+
+      <!-- SUBMIT CLAIM FORM -->
+      <div class="glass-card">
+        <h2 class="card-title">New Claim Request</h2>
+
+        <!-- ITEM INFO PREVIEW (READ ONLY) -->
+        <div *ngIf="claim.itemId" class="item-info-banner"
+          style="display: flex; gap: 20px; background: rgba(255,179,0,0.1); border: 1px solid rgba(255,179,0,0.2); border-radius: 20px; padding: 20px; margin-bottom: 30px; align-items: center; animation: fadeIn 0.5s ease-out;">
+          <div
+            style="width: 100px; height: 100px; border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2);">
+            <img [src]="claim.itemImage || 'assets/lost-found.png'"
+              style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <div style="flex: 1;">
+            <h3 style="color: var(--accent-gold); margin: 0; font-size: 20px; font-weight: 800;">{{ claim.itemName }}
+            </h3>
+            <p style="margin: 5px 0; font-size: 14px; opacity: 0.8; color: white;">
+              <i class="fas fa-tag" style="color: var(--accent-gold);"></i> {{ claim.category }}
+              <span style="margin: 0 10px; opacity: 0.3;">|</span>
+              <i class="fas fa-map-marker-alt" style="color: var(--accent-gold);"></i> {{ claim.reportedLocation }}
+            </p>
+            <p style="margin: 0; font-size: 13px; opacity: 0.6; color: white;">
+              <i class="fas fa-calendar-alt"></i> Reported on: {{ claim.reportDate | date:'MMM dd, yyyy' }}
+            </p>
+          </div>
+        </div>
+
+        <form class="claims-form" (ngSubmit)="submitClaim()">
+          <div class="form-grid">
+            <!-- ITEM SELECTION (Only if not pre-selected) -->
+            <div class="glass-input-group" *ngIf="!claim.itemId">
+              <label>Item Name You Are Claiming *</label>
+              <input type="text" name="itemName" [(ngModel)]="claim.itemName" placeholder="e.g. Black Leather Wallet"
+                required />
+            </div>
+
+            <div class="glass-input-group" *ngIf="!claim.itemId">
+              <label>Item Category *</label>
+              <select name="category" [(ngModel)]="claim.category" required>
+                <option value="" disabled selected>Select Category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Personal Belongings">Personal Belongings</option>
+                <option value="Documents">Documents</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+
+            <!-- AUTO-FILLED SECTION -->
+            <div class="glass-input-group">
+              <label>Claimant Name</label>
+              <input type="text" name="ownerName" [(ngModel)]="claim.ownerName" readonly
+                style="background: rgba(255,255,255,0.03); opacity: 0.7;" />
+            </div>
+
+            <div class="glass-input-group">
+              <label>Claimant Email</label>
+              <input type="text" name="claimantEmail" [value]="email" readonly
+                style="background: rgba(255,255,255,0.03); opacity: 0.7;" />
+            </div>
+
+            <!-- EDITABLE SECTION -->
+            <div class="glass-input-group">
+              <label>Contact Number *</label>
+              <input type="text" name="contactNumber" [(ngModel)]="claim.contactNumber" placeholder="e.g. 09123456789"
+                required />
+            </div>
+
+            <div class="glass-input-group">
+              <label>Date You Lost the Item *</label>
+              <input type="date" name="dateLost" [(ngModel)]="claim.dateLost" required />
+            </div>
+
+            <div class="glass-input-group full-width">
+              <label>Exact Location where you lost it *</label>
+              <select name="lostLocation" [(ngModel)]="claim.lostLocation" required>
+                <option value="" disabled selected>Select Official Location</option>
+                <optgroup label="GROUND FLOOR (OUTSIDE)">
+                  <option value="Ground Floor (Outside)">Ground Floor (Outside)</option>
+                </optgroup>
+                <optgroup label="GROUND FLOOR (INSIDE)">
+                  <option value="Ground Floor - Hallway">Ground Floor - Hallway</option>
+                  <option value="Ground Floor - Room 101">Ground Floor - Room 101</option>
+                  <option value="Ground Floor - Room 102">Ground Floor - Room 102</option>
+                  <option value="Ground Floor - Room 103">Ground Floor - Room 103</option>
+                  <option value="Ground Floor - Room 104">Ground Floor - Room 104</option>
+                  <option value="Ground Floor - Room 105 Lab">Ground Floor - Room 105 Lab</option>
+                  <option value="Ground Floor - Room 107 Lab">Ground Floor - Room 107 Lab</option>
+                  <option value="Ground Floor - Room 108 Lab">Ground Floor - Room 108 Lab</option>
+                  <option value="Ground Floor - CR Male">Ground Floor - CR Male</option>
+                  <option value="Ground Floor - CR Female">Ground Floor - CR Female</option>
+                </optgroup>
+                <optgroup label="2ND FLOOR">
+                  <option value="2nd Floor - Hallway">2nd Floor - Hallway</option>
+                  <option value="2nd Floor - Room 201">2nd Floor - Room 201</option>
+                  <option value="2nd Floor - Room 202">2nd Floor - Room 202</option>
+                  <option value="2nd Floor - Room 203">2nd Floor - Room 203</option>
+                  <option value="2nd Floor - Room 204">2nd Floor - Room 204</option>
+                  <option value="2nd Floor - Room 205">2nd Floor - Room 205</option>
+                  <option value="2nd Floor - Room 206">2nd Floor - Room 206</option>
+                  <option value="2nd Floor - Terrace">2nd Floor - Terrace</option>
+                  <option value="2nd Floor - Library">2nd Floor - Library</option>
+                  <option value="2nd Floor - CR Male">2nd Floor - CR Male</option>
+                  <option value="2nd Floor - CR Female">2nd Floor - CR Female</option>
+                </optgroup>
+                <optgroup label="3RD FLOOR">
+                  <option value="3rd Floor - Event Center">3rd Floor - Event Center</option>
+                  <option value="3rd Floor - CR Male">3rd Floor - CR Male</option>
+                  <option value="3rd Floor - CR Female">3rd Floor - CR Female</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="glass-input-group full-width">
+              <label>Description / Proof of Ownership *</label>
+              <textarea rows="4" name="description" [(ngModel)]="claim.description"
+                placeholder="Describe unique marks, contents inside, wallpaper, serial numbers, or other details only the owner would know..."
+                required></textarea>
+            </div>
+
+            <div class="glass-input-group full-width">
+              <label>Additional Notes</label>
+              <input type="text" name="additionalNotes" [(ngModel)]="claim.additionalNotes"
+                placeholder="Any other info for the admin..." />
+            </div>
+
+            <div class="glass-input-group full-width">
+              <label>📷 Upload Proof Image (Receipt, Previous Photo, etc.) *</label>
+              <!-- Entire dashed zone opens file picker on first click -->
+              <div class="upload-wrapper"
+                [style.borderColor]="claim.proofImage ? 'var(--accent-gold)' : 'rgba(255,255,255,0.25)'"
+                style="border: 2px dashed; border-radius: 15px; padding: 40px; text-align: center; transition: 0.3s; background: rgba(255,255,255,0.02); cursor: pointer;"
+                (click)="!claim.proofImage && proofInput.click()">
+
+                <!-- Hidden file input with template ref -->
+                <input #proofInput type="file" accept="image/*" (change)="onFileSelected($event)"
+                  style="display: none" />
+
+                <!-- Upload prompt: pointer-events: none so the DIV click handler above fires -->
+                <div *ngIf="!claim.proofImage" style="pointer-events: none;">
+                  <i class="fas fa-cloud-upload-alt"
+                    style="font-size: 52px; color: var(--accent-gold); margin-bottom: 15px; display: block;"></i>
+                  <span style="color: white; font-weight: 700; font-size: 16px; display: block;">Click anywhere here to Upload</span>
+                  <span style="color: rgba(255,255,255,0.5); font-size: 13px;">PNG, JPG or JPEG (Max 5MB)</span>
+                </div>
+
+                <!-- Preview: stopPropagation so clicking image does NOT re-open picker -->
+                <div *ngIf="claim.proofImage"
+                  style="position: relative; width: 260px; margin: 0 auto; animation: scaleIn 0.3s ease-out;"
+                  (click)="$event.stopPropagation()">
+                  <img [src]="claim.proofImage"
+                    style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px; border: 2px solid var(--accent-gold);">
+                  <!-- Remove button -->
+                  <div
+                    style="position: absolute; top: -12px; right: -12px; background: #e74c3c; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 12px rgba(0,0,0,0.4); cursor: pointer; z-index: 10;"
+                    (click)="claim.proofImage = null; $event.stopPropagation()">
+                    <i class="fas fa-times"></i>
+                  </div>
+                  <p style="margin-top: 12px; color: #2ecc71; font-weight: 700; font-size: 14px;">
+                    <i class="fas fa-check-circle"></i> IMAGE UPLOADED ✓
+                  </p>
+                  <!-- Change image -->
+                  <span (click)="proofInput.click(); $event.stopPropagation()"
+                    style="cursor: pointer; color: rgba(255,255,255,0.5); font-size: 12px; text-decoration: underline;">
+                    Change image
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 40px; display: flex; gap: 20px;">
+            <button type="button" class="glass-btn-primary"
+              style="flex: 1; background: rgba(255,255,255,0.1); color: white;" routerLink="/dashboard">
+              CANCEL
+            </button>
+            <!-- Direct click, always enabled, no spinner -->\n            <button type="button" class="glass-btn-primary" style="flex: 2;"
+              (click)="submitClaim()">
+              <span><i class="fas fa-paper-plane"></i> SUBMIT CLAIM REQUEST</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- MY HISTORICAL CLAIMS -->
+      <div class="claim-history-section">
+        <h2 class="section-title"><i class="fas fa-history"></i> My Claim History</h2>
+
+        <div *ngIf="myClaims.length > 0" class="history-container">
+          <!-- Table Header (Grid) -->
+          <div class="history-header">
+            <span>Item Name</span>
+            <span>Description</span>
+            <span>Location</span>
+            <span>Date</span>
+            <span>Status</span>
+          </div>
+
+          <!-- Table Rows (Each is a glass card) -->
+          <div class="history-list">
+            <div *ngFor="let c of myClaims; trackBy: trackById" class="history-row-card">
+              <span class="col-item-name">{{ c.name || c.item_name }}</span>
+              <span class="col-desc" [class.no-desc]="!(c.description || c.claimDescription)">
+                {{ c.description || c.claimDescription || 'No description provided' }}
+              </span>
+              <span class="col-location">
+                <i class="fas fa-map-marker-alt mobile-only-icon"></i>
+                {{ c.location || c.reportedLocation || 'N/A' }}
+              </span>
+              <span class="col-date">
+                <i class="fas fa-calendar-alt mobile-only-icon"></i>
+                {{ (c.date || c.claim_date || c.created_at) | date:'MMM dd, yyyy' }}
+              </span>
+              <span class="col-status">
+                <span class="status-badge" [ngClass]="c.statusClass">
+                  <i [class]="getStatusIcon(c.statusClass)"></i> {{ c.statusClass | titlecase }}
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="myClaims.length === 0" class="history-empty-state">
+          <i class="fas fa-folder-open empty-icon"></i>
+          <h3>No claim history yet</h3>
+          <p>You haven't submitted any claim requests yet. Once you do, they will appear here.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" *ngIf="showSuccessModal">
+  <div class="success-card glass-card">
+    <div class="success-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <h2>Submission Success!</h2>
+    <p>Your claim request has been received. The administrator will review your provided proof shortly.</p>
+    <button class="confirm-btn" (click)="confirmSuccess()">OK, GOT IT</button>
+  </div>
+</div>
+
+<style>
+  /* SUCCESS MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 15, 0.85);
+    backdrop-filter: blur(15px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  .success-card {
+    width: 480px;
+    padding: 50px 40px;
+    text-align: center;
+    border: 1px solid rgba(255, 179, 0, 0.25);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+    animation: slideUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .success-icon {
+    font-size: 85px;
+    color: var(--accent-gold);
+    margin-bottom: 25px;
+    filter: drop-shadow(0 0 25px rgba(255, 179, 0, 0.5));
+  }
+
+  .success-card h2 {
+    font-size: 34px;
+    color: white;
+    font-weight: 800;
+    margin-bottom: 15px;
+    letter-spacing: -0.5px;
+  }
+
+  .success-card p {
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.7;
+    margin-bottom: 40px;
+    font-size: 16px;
+  }
+
+  .confirm-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(90deg, var(--accent-gold), #ff9800);
+    border: none;
+    border-radius: 16px;
+    color: #000;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .confirm-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(255, 179, 0, 0.4);
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+</style>

@@ -1,0 +1,361 @@
+<div class="dashboard-layout">
+  <div class="dashboard-container">
+    <aside class="sidebar" [class.sidebar-hidden]="hideSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-text">
+          <h1>Lost&Found</h1>
+          <span>Management System</span>
+        </div>
+        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+      </div>
+
+      <div class="profile-wrapper">
+        <div class="profile-sidebar-btn">
+          <div class="small-avatar">
+            <img *ngIf="profileImage" [src]="profileImage" alt="Profile"
+              style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover" />
+            <span *ngIf="!profileImage">{{ welcomeName.charAt(0) }}</span>
+          </div>
+          <div>
+            <h3>{{ welcomeName }}</h3>
+            <p>Student Account</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a routerLink="/dashboard" routerLinkActive="active-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a routerLink="/report-items" routerLinkActive="active-link"><i class="fas fa-plus-circle"></i> Report Items</a>
+        <a routerLink="/my-claims" routerLinkActive="active-link"><i class="fas fa-file-invoice"></i> My Claims</a>
+        <a routerLink="/settings" routerLinkActive="active-link"><i class="fas fa-cog"></i> Settings</a>
+        <button class="logout-btn" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </aside>
+
+    <button class="show-sidebar-btn" *ngIf="hideSidebar" (click)="toggleSidebar()">☰</button>
+
+    <main class="main-content" [class.main-expand]="hideSidebar">
+      <div class="topbar">
+        <h1><i class="fas fa-plus-circle"></i> Report Lost & Found</h1>
+        <p>Help the community by reporting items you've found or items you've lost.</p>
+      </div>
+
+      <!-- REPORT FORM -->
+      <div class="glass-card">
+        <h2 class="card-title">New Item Report</h2>
+
+        <form (ngSubmit)="addItem()">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+            <div class="form-left-col">
+              <div class="glass-input-group">
+                <label>Item Name *</label>
+                <input type="text" name="name" [(ngModel)]="item.name" placeholder="e.g. Blue Wallet, iPhone 13"
+                  required />
+              </div>
+
+              <div class="glass-input-group">
+                <label>Category *</label>
+                <select name="category" [(ngModel)]="item.category" required>
+                  <option value="" disabled selected>Select Category</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Personal Belongings">Personal Belongings</option>
+                  <option value="Documents">Documents</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+
+              <div class="glass-input-group">
+                <label>Location *</label>
+                <select name="location" [(ngModel)]="item.location" required>
+                  <option value="" disabled selected>Select Official Location</option>
+                  <optgroup label="GROUND FLOOR (OUTSIDE)">
+                    <option value="Ground Floor (Outside)">Ground Floor (Outside)</option>
+                  </optgroup>
+                  <optgroup label="GROUND FLOOR (INSIDE)">
+                    <option value="Ground Floor - Hallway">Ground Floor - Hallway</option>
+                    <option value="Ground Floor - Room 101">Ground Floor - Room 101</option>
+                    <option value="Ground Floor - Room 102">Ground Floor - Room 102</option>
+                    <option value="Ground Floor - Room 103">Ground Floor - Room 103</option>
+                    <option value="Ground Floor - Room 104">Ground Floor - Room 104</option>
+                    <option value="Ground Floor - Room 105 Lab">Ground Floor - Room 105 Lab</option>
+                    <option value="Ground Floor - Room 107 Lab">Ground Floor - Room 107 Lab</option>
+                    <option value="Ground Floor - Room 108 Lab">Ground Floor - Room 108 Lab</option>
+                    <option value="Ground Floor - CR Male">Ground Floor - CR Male</option>
+                    <option value="Ground Floor - CR Female">Ground Floor - CR Female</option>
+                  </optgroup>
+                  <optgroup label="2ND FLOOR">
+                    <option value="2nd Floor - Hallway">2nd Floor - Hallway</option>
+                    <option value="2nd Floor - Room 201">2nd Floor - Room 201</option>
+                    <option value="2nd Floor - Room 202">2nd Floor - Room 202</option>
+                    <option value="2nd Floor - Room 203">2nd Floor - Room 203</option>
+                    <option value="2nd Floor - Room 204">2nd Floor - Room 204</option>
+                    <option value="2nd Floor - Room 205">2nd Floor - Room 205</option>
+                    <option value="2nd Floor - Room 206">2nd Floor - Room 206</option>
+                    <option value="2nd Floor - Terrace">2nd Floor - Terrace</option>
+                    <option value="2nd Floor - Library">2nd Floor - Library</option>
+                    <option value="2nd Floor - CR Male">2nd Floor - CR Male</option>
+                    <option value="2nd Floor - CR Female">2nd Floor - CR Female</option>
+                  </optgroup>
+                  <optgroup label="3RD FLOOR">
+                    <option value="3rd Floor - Event Center">3rd Floor - Event Center</option>
+                    <option value="3rd Floor - CR Male">3rd Floor - CR Male</option>
+                    <option value="3rd Floor - CR Female">3rd Floor - CR Female</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div class="glass-input-group">
+                <label>Date *</label>
+                <input type="date" name="date" [(ngModel)]="item.date" required />
+              </div>
+
+              <div class="glass-input-group">
+                <label>Type *</label>
+                <div style="display: flex; gap: 15px; margin-top: 5px;">
+                  <button type="button" (click)="item.type = 'found'"
+                    [style.background]="item.type === 'found' ? 'var(--accent-gold)' : 'rgba(255,255,255,0.05)'"
+                    [style.color]="item.type === 'found' ? 'black' : 'white'"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; font-weight: 800; transition: 0.3s;">
+                    FOUND
+                  </button>
+                  <button type="button" (click)="item.type = 'lost'"
+                    [style.background]="item.type === 'lost' ? 'var(--accent-gold)' : 'rgba(255,255,255,0.05)'"
+                    [style.color]="item.type === 'lost' ? 'lost' : 'white'"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; font-weight: 800; transition: 0.3s;">
+                    LOST
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-right-col">
+              <div class="glass-input-group">
+                <label>Description</label>
+                <textarea name="description" [(ngModel)]="item.description" rows="5"
+                  placeholder="Add more details about the item..."></textarea>
+              </div>
+
+              <div class="glass-input-group">
+                <label>📷 Item Photo</label>
+                <!-- The entire dashed zone is clickable via (click)="fileInput.click()" -->
+                <div class="upload-zone"
+                  style="border: 2px dashed; border-radius: 20px; padding: 40px; text-align: center; transition: 0.3s; cursor: pointer;"
+                  [style.borderColor]="previewImage ? 'var(--accent-gold)' : 'rgba(255,255,255,0.25)'"
+                  (click)="!previewImage && fileInput.click()">
+
+                  <!-- Hidden file input with template ref -->
+                  <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" style="display: none" />
+
+                  <!-- Upload prompt: shown only when NO image selected -->
+                  <div *ngIf="!previewImage" style="pointer-events: none;">
+                    <i class="fas fa-cloud-upload-alt"
+                      style="font-size: 48px; color: var(--accent-gold); margin-bottom: 12px; display: block;"></i>
+                    <p style="color: rgba(255,255,255,0.7); font-size: 15px; font-weight: 600; margin: 0;">Click anywhere here to upload</p>
+                    <p style="color: rgba(255,255,255,0.4); font-size: 12px; margin-top: 6px;">PNG, JPG or JPEG (Max 5MB)</p>
+                  </div>
+
+                  <!-- Preview area — clicking this does NOT re-open picker -->
+                  <div *ngIf="previewImage" style="position: relative;" (click)="$event.stopPropagation()">
+                    <img [src]="previewImage"
+                      style="width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; border: 2px solid var(--accent-gold);" />
+                    <!-- Remove button -->
+                    <button type="button" (click)="clearImage(); $event.stopPropagation()"
+                      style="position: absolute; top: -12px; right: -12px; background: #e74c3c; color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.4);">×</button>
+                    <p style="margin-top: 12px; color: #2ecc71; font-weight: 700; font-size: 14px;">
+                      <i class="fas fa-check-circle"></i> IMAGE UPLOADED ✓
+                    </p>
+                    <!-- Change image link triggers picker again -->
+                    <span (click)="fileInput.click(); $event.stopPropagation()"
+                      style="cursor: pointer; color: rgba(255,255,255,0.5); font-size: 12px; text-decoration: underline;">
+                      Change image
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="errorMsg"
+            style="background: rgba(231, 76, 60, 0.1); color: #e74c3c; padding: 15px; border-radius: 10px; margin-top: 20px; border: 1px solid rgba(231, 76, 60, 0.2);">
+            {{ errorMsg }}
+          </div>
+
+          <!-- Direct click handler, always enabled, no loading state -->
+          <button type="button" class="glass-btn-primary" style="margin-top: 30px;"
+            (click)="addItem()">
+            <span><i class="fas fa-paper-plane" style="margin-right: 8px;"></i>SUBMIT REPORT</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- MY REPORT HISTORY -->
+      <div
+        style="margin-top: 50px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h2 style="color: white; font-size: 24px; font-weight: 700;"><i class="fas fa-history"
+            style="color: var(--accent-gold); margin-right: 12px;"></i> My Reporting History</h2>
+
+        <div class="view-toggle"
+          style="display: flex; background: rgba(255,255,255,0.05); padding: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
+          <button (click)="toggleView('grid')" [class.active]="viewMode === 'grid'"
+            style="padding: 8px 15px; border: none; background: none; color: white; cursor: pointer; border-radius: 8px; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-size: 13px;">
+            <i class="fas fa-th-large"></i> Grid
+          </button>
+          <button (click)="toggleView('table')" [class.active]="viewMode === 'table'"
+            style="padding: 8px 15px; border: none; background: none; color: white; cursor: pointer; border-radius: 8px; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-size: 13px;">
+            <i class="fas fa-list"></i> Table
+          </button>
+        </div>
+      </div>
+
+      <!-- GRID VIEW -->
+      <div *ngIf="viewMode === 'grid'" class="item-grid">
+        <div class="item-card" *ngFor="let r of myReports; trackBy: trackById">
+          <div class="card-image">
+            <img [src]="r.photo || 'assets/lost-found.png'" alt="Item" />
+          </div>
+          <div class="card-body">
+            <h3>{{ r.name }}</h3>
+            <p><i class="fas fa-tag"></i> {{ r.category }}</p>
+            <p><i class="fas fa-map-marker-alt"></i> {{ r.location }}</p>
+            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; color: rgba(255,255,255,0.5);">{{ r.date | date:'MMM dd, yyyy' }}</span>
+              <span class="status-badge" [ngClass]="r.statusClass">{{ r.statusClass | titlecase }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE VIEW -->
+      <div *ngIf="viewMode === 'table'" class="glass-card">
+        <div class="glass-table-container">
+          <table class="glass-table">
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of myReports; trackBy: trackById">
+                <td><img [src]="r.photo || 'assets/lost-found.png'"
+                    style="width: 45px; height: 45px; border-radius: 10px; object-fit: cover;" /></td>
+                <td style="font-weight: 700;">{{ r.name }}</td>
+                <td>{{ r.category }}</td>
+                <td>{{ r.location }}</td>
+                <td>{{ r.date | date:'MMM dd, yyyy' }}</td>
+                <td><span class="status-badge" [ngClass]="r.statusClass">{{ r.statusClass | titlecase }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="myReports.length === 0" style="text-align: center; padding: 60px; color: rgba(255,255,255,0.2);">
+        <i class="fas fa-clipboard-list" style="font-size: 50px; margin-bottom: 20px; display: block;"></i>
+        <p>You haven't reported any items yet.</p>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" *ngIf="showSuccessModal">
+  <div class="success-card">
+    <div class="success-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <h2>Report Submitted!</h2>
+    <p>Your item report has been received and is now pending review by the administrator.</p>
+    <button class="confirm-btn" (click)="confirmSuccess()">OK, GOT IT</button>
+  </div>
+</div>
+
+<style>
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 15, 0.85);
+    backdrop-filter: blur(15px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  .success-card {
+    width: 480px;
+    padding: 50px 40px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(10,20,60,0.95), rgba(5,10,40,0.98));
+    border: 1px solid rgba(255, 179, 0, 0.25);
+    border-radius: 24px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+    animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .success-icon {
+    font-size: 85px;
+    color: #2ecc71;
+    margin-bottom: 25px;
+    filter: drop-shadow(0 0 25px rgba(46, 204, 113, 0.5));
+    animation: pulse 1s ease-in-out infinite alternate;
+  }
+
+  .success-card h2 {
+    font-size: 32px;
+    color: white;
+    font-weight: 800;
+    margin-bottom: 15px;
+    letter-spacing: -0.5px;
+  }
+
+  .success-card p {
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.7;
+    margin-bottom: 40px;
+    font-size: 16px;
+  }
+
+  .confirm-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(90deg, #2ecc71, #27ae60);
+    border: none;
+    border-radius: 16px;
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .confirm-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(46, 204, 113, 0.4);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+</style>
